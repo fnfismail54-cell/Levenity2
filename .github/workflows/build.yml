@@ -1,0 +1,25 @@
+name: Build Levenity
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip project
+        run: |
+          mkdir -p work
+          for z in *.zip; do unzip -qo "$z" -d work; done
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: 8.1.1
+      - run: cd work/levenity && gradle build --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: levenity-jar
+          path: work/levenity/build/libs/*.jar
